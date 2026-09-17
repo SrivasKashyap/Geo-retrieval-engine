@@ -1,0 +1,10 @@
+satsearch/
+venv/
+.venv/
+data/raw/
+data/processed/tiles/*.tif
+embeddings/output/*.npy
+embeddings/output/*.bin
+node_modules/
+frontend/node_modules/
+frontend/dist/
