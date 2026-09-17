@@ -1,0 +1,8 @@
+# Root-level requirements: shared basics used across multiple folders.
+# Folder-specific heavier deps (GDAL/rasterio, faiss, torch, etc.) live in
+# each folder's own requirements.txt so a teammate only installs what their
+# module needs -- see README local-setup block for the full install order.
+python-dotenv==1.0.1
+requests==2.32.3
+numpy==1.26.4
+shapely==2.0.5

@@ -1,0 +1,32 @@
+{
+  "type": "FeatureCollection",
+  "name": "amaravati_wide_aoi",
+  "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "amaravati_wide",
+        "description": "PLACEHOLDER square bbox approximating the ~217.23 sq km APCRDA capital-region masterplan area, centered on 16.5131N, 80.5165E. This is NOT the true masterplan polygon (that is an irregular administrative boundary, not a square) -- it is a stand-in sized to roughly the right area so downstream scripts (tiling, indexing) can be developed and tested. Replace this file's geometry with the actual APCRDA/CRDA capital region boundary GeoJSON before any real evaluation run; the rest of the pipeline reads this file and needs no code changes when you swap it.",
+        "approx_area_sq_km": 217.28,
+        "side_km": 14.74,
+        "center_lat": 16.5131,
+        "center_lon": 80.5165,
+        "status": "PLACEHOLDER - replace geometry with official masterplan boundary",
+        "source": "prototype-defined square approximation, not an official administrative boundary"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [80.44742, 16.44689],
+            [80.58558, 16.44689],
+            [80.58558, 16.57931],
+            [80.44742, 16.57931],
+            [80.44742, 16.44689]
+          ]
+        ]
+      }
+    }
+  ]
+}

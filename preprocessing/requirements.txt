@@ -1,0 +1,6 @@
+# GDAL/rasterio on Windows: use conda-forge, NOT pip, to avoid build-from-source
+# pain -- see README local-setup block.
+#   conda install -c conda-forge gdal rasterio
+rasterio==1.3.10
+numpy==1.26.4
+s2cloudless==1.7.2

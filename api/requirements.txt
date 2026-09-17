@@ -1,0 +1,9 @@
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+sqlalchemy==2.0.31
+pydantic==2.8.2
+faiss-cpu==1.8.0
+python-dotenv==1.0.1
+# PostGIS support only needed if DATABASE_URL is postgresql://...
+geoalchemy2==0.15.2
+psycopg2-binary==2.9.9

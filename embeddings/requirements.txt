@@ -1,0 +1,12 @@
+# LOCAL requirements (build_faiss_index.py, incremental_add.py, text_query_encode.py,
+# cpu_smoke_test.py). The Colab notebook installs its own deps in-notebook
+# (torch+cuda, open_clip_torch) -- do NOT try to install torch+cuda here on
+# the CPU laptop, it's unnecessary for every local script in this folder
+# except cpu_smoke_test.py / text_query_encode.py, which use CPU-only torch.
+faiss-cpu==1.8.0
+numpy==1.26.4
+open_clip_torch==2.24.0
+torch==2.3.1
+huggingface_hub==0.24.0
+rasterio==1.3.10
+pillow==10.4.0

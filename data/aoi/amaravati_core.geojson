@@ -1,0 +1,24 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Amaravati Core Government Complex",
+        "code": "AMR_CORE"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [80.4885, 16.4861],
+            [80.5445, 16.4861],
+            [80.5445, 16.5401],
+            [80.4885, 16.5401],
+            [80.4885, 16.4861]
+          ]
+        ]
+      }
+    }
+  ]
+}
