@@ -1,60 +1,67 @@
 import os
+import sys
+import time
 import requests
-from dotenv import load_dotenv
+from data.aoi.aoi_utils import g_aoi
 
-load_dotenv()
+TARGET_DATES = {
+    "baseline_2015": ["2015-11-01", "2015-12-30"],
+    "pre_dev_2018": ["2018-01-01", "2018-03-31"],
+    "mid_dev_2021": ["2021-01-01", "2021-03-31"],
+    "recent_2025": ["2025-01-01", "2025-02-28"]
+}
 
-u = os.getenv("CDSE_USERNAME") or os.getenv("CDSE_USER")
-p = os.getenv("CDSE_PASSWORD") or os.getenv("CDSE_PASS")
-
-def get_token():
-    if not u or not p:
-        raise ValueError("CDSE credentials missing in .env")
+def g_tk(u, p):
     url = "https://identity.dataspace.copernicus.eu/auth/realms/CDSE/protocol/openid-connect/token"
-    d = {
-        "client_id": "cdse-public",
-        "username": u,
-        "password": p,
-        "grant_type": "password"
-    }
-    r = requests.post(url, data=d)
+    d = {"client_id": "cdse-public", "grant_type": "password", "username": u, "password": p}
+    r = requests.post(url, data=d, timeout=30)
     r.raise_for_status()
     return r.json()["access_token"]
 
-def search_scenes(sd, ed):
-    url = "https://catalogue.dataspace.copernicus.eu/odata/v1/Products"
-    a = "OData.CSC.Intersects(area=geography'SRID=4326;POINT(80.5165 16.5131)')"
-    f = f"Collection/Name eq 'SENTINEL-2' and ContentDate/Start ge {sd}T00:00:00.000Z and ContentDate/Start le {ed}T23:59:59.999Z and Attributes/OData.CSC.DoubleAttribute/any(att:att/Name eq 'cloudCover' and att/Value le 10.0) and {a}"
-    prm = {"$filter": f, "$top": 1}
-    r = requests.get(url, params=prm)
-    r.raise_for_status()
-    v = r.json().get("value", [])
-    return v[0] if v else None
+def d_sc(sid, fn, tk, mr=5):
+    u = f"https://zipper.dataspace.copernicus.eu/odata/v1/Products({sid})/$value"
+    h = {"Authorization": f"Bearer {tk}"}
+    od = "data/raw/sentinel2"
+    os.makedirs(od, exist_ok=True)
+    fp = os.path.join(od, f"{fn}.zip")
 
-def download_scene(pid, nm, tok):
-    url = f"https://zipper.dataspace.copernicus.eu/odata/v1/Products({pid})/$value"
-    h = {"Authorization": f"Bearer {tok}"}
-    o = "data/raw/sentinel2"
-    os.makedirs(o, exist_ok=True)
-    fp = os.path.join(o, f"{nm}.zip")
-    with requests.get(url, headers=h, stream=True) as r:
-        r.raise_for_status()
-        with open(fp, "wb") as f:
-            for c in r.iter_content(chunk_size=8192):
-                f.write(c)
+    for a in range(mr):
+        try:
+            with requests.get(u, headers=h, stream=True, timeout=(20, 120)) as r:
+                r.raise_for_status()
+                with open(fp, "wb") as f:
+                    for c in r.iter_content(chunk_size=1024 * 1024):
+                        if c:
+                            f.write(c)
+            return True
+        except Exception:
+            if os.path.exists(fp):
+                os.remove(fp)
+            if a == mr - 1:
+                return False
+            time.sleep(2 ** a)
+    return False
+
+def q_sc(b, d1, d2, tk):
+    u = "https://catalogue.dataspace.copernicus.eu/odata/v1/Products"
+    fl = f"Collection/Name eq 'SENTINEL-2' and Attributes/OData.CSC.StringAttribute/any(att:att/Name eq 'productType' and att/OData.CSC.StringAttribute/Value eq 'S2MSI1C') and ContentDate/Start ge {d1}T00:00:00.000Z and ContentDate/Start le {d2}T23:59:59.999Z and OData.CSC.Intersects(area=geography'SRID=4326;POLYGON(({b[0]} {b[1]},{b[2]} {b[1]},{b[2]} {b[3]},{b[0]} {b[3]},{b[0]} {b[1]}))')"
+    p = {"$filter": fl, "$top": 1, "$orderby": "Attributes/OData.CSC.DoubleAttribute/any(att:att/Name eq 'cloudCover' and att/OData.CSC.DoubleAttribute/Value) asc"}
+    h = {"Authorization": f"Bearer {tk}"}
+    r = requests.get(u, params=p, headers=h, timeout=30)
+    r.raise_for_status()
+    return r.json().get("value", [])
 
 if __name__ == "__main__":
-    t = get_token()
-    w = [
-        ("2015-11-01", "2015-12-31"),
-        ("2018-01-01", "2018-03-31"),
-        ("2021-01-01", "2021-03-31"),
-        ("2024-11-01", "2025-02-15")
-    ]
-    for sd, ed in w:
-        s = search_scenes(sd, ed)
-        if s:
-            print(f"Downloading {s['Name']}...")
-            download_scene(s["Id"], s["Name"], t)
-        else:
-            print(f"No scene found for {sd} to {ed}")
+    usr = os.getenv("CDSE_USER")
+    pwd = os.getenv("CDSE_PASS")
+    if not usr or not pwd:
+        sys.exit(0)
+
+    info = g_aoi()
+    bbox = info["bbox"]
+    tok = g_tk(usr, pwd)
+
+    for k, w in TARGET_DATES.items():
+        items = q_sc(bbox, w[0], w[1], tok)
+        for s in items:
+            d_sc(s["Id"], s["Name"], tok)
